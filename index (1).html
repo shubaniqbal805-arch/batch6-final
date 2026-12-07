@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade Calculator</title>
+<style>
+  body { font-family: Georgia, serif; background: #f2f5f9; margin: 0; min-height: 100vh;
+         display: flex; align-items: center; justify-content: center; }
+  .card { background: #fff; padding: 32px; border-radius: 10px; width: 90%; max-width: 360px;
+          border: 1px solid #c9d3e0; text-align: center; }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; color: #1d3557; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 1.1rem;
+          border: 1px solid #8a9bb0; border-radius: 6px; }
+  button { margin-top: 14px; width: 100%; padding: 12px; font-size: 1rem; cursor: pointer;
+           background: #1d3557; color: #fff; border: 0; border-radius: 6px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
+  #result { margin-top: 20px; min-height: 3rem; font-size: 1.2rem; }
+  .grade { font-size: 2.5rem; font-weight: bold; color: #1d3557; }
+  .error { color: #b00020; font-size: 1rem; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Grade Calculator</h1>
+    <label for="marks" hidden>Marks</label>
+    <input id="marks" type="number" placeholder="Enter marks (0-100)">
+    <button id="btn">Show grade</button>
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+<script>
+  const input = document.getElementById("marks");
+  const result = document.getElementById("result");
+
+  function getGrade(marks) {
+    if (marks >= 90) return "A";
+    if (marks >= 80) return "B";
+    if (marks >= 70) return "C";
+    if (marks >= 60) return "D";
+    return "F";
+  }
+
+  function showGrade() {
+    const text = input.value.trim();
+    // Improvement: validate input before calculating
+    if (text === "" || isNaN(Number(text))) {
+      result.innerHTML = '<span class="error">Please enter a number.</span>';
+      return;
+    }
+    const marks = Number(text);
+    if (marks < 0 || marks > 100) {
+      result.innerHTML = '<span class="error">Marks must be between 0 and 100.</span>';
+      return;
+    }
+    result.innerHTML = 'Your grade: <div class="grade">' + getGrade(marks) + '</div>';
+  }
+
+  document.getElementById("btn").addEventListener("click", showGrade);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") showGrade(); });
+</script>
+</body>
+</html>

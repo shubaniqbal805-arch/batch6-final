@@ -1,0 +1,30 @@
+# Prompt Log
+
+## Prompts I gave the AI (in order)
+1. Build a one-page web app in a folder named grade-app. It should have a box to type marks and a button. When I click the button, it shows the grade.
+2. Use these grade rules: 90 and above is A, 80 to 89 is B, 70 to 79 is C, 60 to 69 is D, below 60 is F.
+3. Add an error message if the marks are below 0 or above 100, or if the box is empty.
+
+## Testing in the browser
+| Marks entered | Grade shown |
+|---------------|-------------|
+| 95            | A           |
+| 72            | C           |
+| 45            | F           |
+| 150           | Error: "Marks must be between 0 and 100." |
+
+## 3 lines of code explained
+
+1. `const marks = Number(text);`
+   Whatever I type in the box is text. This line changes it into a number so the computer can compare it with 90, 80 and so on.
+
+2. `if (marks >= 90) return "A";`
+   This checks if the marks are 90 or more. If yes, the function gives back "A" and stops. If not, it goes on to check B, then C, then D.
+
+3. `document.getElementById("btn").addEventListener("click", showGrade);`
+   This connects the button to my function. When someone clicks the button, the browser runs `showGrade` and shows the grade.
+
+## Improvement I made
+- **Before:** the page gave a grade for any number, even 150 or -5.
+- **After:** if the marks are below 0 or above 100, the page shows "Marks must be between 0 and 100." If the box is empty, it shows "Please enter a number."
+- **Where I changed it:** inside the `showGrade()` function, I added `if` checks before the grade is calculated.

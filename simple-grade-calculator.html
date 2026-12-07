@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade Calculator</title>
+<style>
+:root{--bg:#f2f5f8;--panel:#fff;--ink:#13202c;--mute:#5d6b79;--line:#d9e0e7;--accent:#1f4fd8;--bad:#b4541a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--panel:#17212c;--ink:#e8eef4;--mute:#93a1b0;--line:#2a3846;--accent:#6f93ff;--bad:#f0985a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--panel:#17212c;--ink:#e8eef4;--mute:#93a1b0;--line:#2a3846;--accent:#6f93ff;--bad:#f0985a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:40px 20px}
+h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.02em}
+p{color:var(--mute);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;margin-bottom:8px}
+textarea{width:100%;min-height:110px;font:inherit;font-size:1.05rem;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--mute);margin:8px 0 16px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;background:var(--accent);color:#fff;padding:12px 22px}
+#out{margin-top:22px;display:none}
+.letter{font-size:4.5rem;font-weight:700;line-height:1;letter-spacing:-.04em}
+.pct{font-size:1.4rem;color:var(--mute);margin-left:10px;font-variant-numeric:tabular-nums}
+.stats{margin:12px 0 0;color:var(--mute);font-size:.95rem}
+.err{color:var(--bad);margin-top:16px;display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Grade calculator</h1>
+<p>Type your marks, then press Calculate.</p>
+<div class="card">
+<label for="marks">Your marks</label>
+<textarea id="marks" placeholder="85, 72, 90, 45/50"></textarea>
+<div class="hint">Separate marks with commas, spaces or new lines. Use a percentage (85) or a fraction (45/50).</div>
+<button id="go" type="button">Calculate</button>
+<div class="err" id="err" role="alert"></div>
+<div id="out" aria-live="polite">
+<span class="letter" id="letter"></span><span class="pct" id="pct"></span>
+<div class="stats" id="stats"></div>
+</div>
+</div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fmt(x){return String(Math.round(x*100)/100)}
+function grade(p){return p>=90?"A":p>=80?"B":p>=70?"C":p>=60?"D":"F"}
+function calc(){
+  var tokens=$("marks").value.split(/[\s,;]+/).filter(Boolean),vals=[],bad=null;
+  tokens.forEach(function(t){
+    var v;
+    if(t.indexOf("/")>-1){
+      var p=t.split("/"),a=parseFloat(p[0]),b=parseFloat(p[1]);
+      v=(isFinite(a)&&isFinite(b)&&b>0)?a/b*100:NaN;
+    }else v=parseFloat(t.replace("%",""));
+    if(!isFinite(v)||v<0){bad=bad||t}else vals.push(v);
+  });
+  var err=$("err"),out=$("out");
+  if(bad||!vals.length){
+    out.style.display="none";err.style.display="block";
+    err.textContent=bad?"“"+bad+"” isn’t a valid mark. Use a number like 85 or a fraction like 45/50.":"Type at least one mark.";
+    return;
+  }
+  err.style.display="none";
+  var sum=vals.reduce(function(a,b){return a+b},0),avg=sum/vals.length;
+  $("letter").textContent=grade(avg);
+  $("pct").textContent=fmt(avg)+"%";
+  $("stats").textContent=vals.length+" marks · highest "+fmt(Math.max.apply(null,vals))+"% · lowest "+fmt(Math.min.apply(null,vals))+"%";
+  out.style.display="block";
+}
+$("go").onclick=calc;
+$("marks").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))calc()});
+})();
+</script>
+</body>
+</html>
